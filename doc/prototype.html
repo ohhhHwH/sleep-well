@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>听眠 · 夜间声音日记｜交互原型</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1a30;color:#e9f3f9;font:15px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d69544;outline-offset:2px}
+button:active{transform:translateY(1px)}button:disabled{cursor:default;opacity:.55}
+svg{display:block}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.4}
+.stage{position:relative;isolation:isolate;min-height:100dvh;display:flex;justify-content:center;align-items:center;gap:clamp(55px,10vw,182px);overflow:hidden;padding:28px;background:radial-gradient(ellipse at 70% 43%,#264366 0,transparent 54%),linear-gradient(150deg,#0c192f 5%,#11243c 65%,#163049)}
+.backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.backdrop svg{width:100%;height:100%}
+aside{width:365px;flex-shrink:1;align-self:center}
+.logotype{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:600;letter-spacing:3px;color:#dbf8ee}
+.logotype span{font-size:11px;font-weight:500;color:#a6becf;padding:0 0 0 15px;margin-left:5px;border-left:1px solid #829dad65}
+aside h1{font:500 44px/1.48 "Noto Serif SC","Songti SC",serif;letter-spacing:1px;margin:46px 0 20px}
+aside p{font-size:15px;color:#becddb;line-height:1.95;max-width:335px}
+aside nav{margin:34px 0 36px;display:grid;gap:6px}
+aside button{display:grid;grid-template-columns:36px 1fr 20px;align-items:center;padding:13px 14px 13px 17px;text-align:left;border:1px solid transparent;border-radius:14px;color:#bfd1df;transition:background .2s}
+aside button:hover{background:#e9feff08}
+aside button.now{background:#a7e5db14;border-color:#a7e5db45;color:#adf2dc}
+aside button b{font-weight:600;font-size:15px}aside button span{font-size:13px;opacity:.84;padding-left:13px}
+.demo{color:#a4bdcd;font-size:12px;display:flex;align-items:center;gap:8px;letter-spacing:.4px}
+.phone{position:relative;isolation:isolate;overflow:hidden;flex:none;display:flex;flex-direction:column;width:405px;height:858px;border:7px solid #090f1b;outline:1.5px solid #718398;border-radius:48px;box-shadow:0 32px 80px #03091766,0 10px 26px #03091744;--ink:#1b3444;--muted:#587081;--sea:#136d66;--line:#e2e9ea;--paper:#fff;--wash:#f3f7f7;--tint:#e2f4ee;background:var(--wash);color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.phone.night{--ink:#eef6ff;--muted:#b0c3d7;--sea:#a5efd7;--line:#32455e;--paper:#1c314b;--wash:#0c1c32;--tint:#254c51}
+.phone .ico,aside .ico{display:inline-block;flex:none;vertical-align:middle}
+.viewport{overflow:auto;scrollbar-width:none;flex:1;overscroll-behavior:contain;position:relative}
+.viewport::-webkit-scrollbar{display:none}
+.nav{background:var(--paper);color:var(--muted);border-top:1px solid var(--line);display:flex;flex-shrink:0;padding:7px 8px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;gap:2px;line-height:1.5}
+.nav button i{display:grid;place-items:center;width:49px;height:28px;border-radius:16px}
+.nav button.now{color:var(--sea);font-weight:600}
+.nav button.now i{background:var(--tint)}
+.nav:empty{display:none}
+.hero{background:#193453;position:relative;color:#fff;isolation:isolate;padding:20px 21px 0;height:201px;overflow:hidden}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:600;letter-spacing:2px}
+.date{font-size:12px;letter-spacing:.2px;color:#e1ebf4}
+.tag{font-size:11px;letter-spacing:.4px;line-height:1.75;display:inline-block;border:1px solid #ffffff42;border-radius:20px;padding:1px 9px;background:#18335144;color:#e8f5ff}
+.hero h2{font-size:25px;margin:19px 0 4px;letter-spacing:.7px}
+.hero p{font-size:13px;color:#f2f8ff;line-height:1.8;text-shadow:0 1px 3px #15294066}
+.feed{position:relative;display:flex;flex-direction:column;gap:12px;padding:0 15px 18px}
+.lift{margin-top:-37px}
+.box{border-radius:20px;background:var(--paper);padding:16px;box-shadow:0 3px 12px #17374808}
+.metrics{display:grid;grid-template-columns:1.35fr 1fr 1.13fr;align-items:center;text-align:center;padding:15px 4px 14px}
+.metrics div+div{border-left:1px solid var(--line)}
+.metrics strong{font-weight:600;font-size:24px;letter-spacing:-.7px;line-height:1.2}
+.metrics strong small{font-size:11px;font-weight:500;margin:0 2px;letter-spacing:0}
+.metrics p{font-size:12px;color:var(--muted);margin-top:3px}
+.box h3,.top h3{font-size:16px;letter-spacing:.15px;font-weight:650}
+.hint{color:var(--muted);font-size:12px}
+.textlink{font-size:12px;color:var(--sea);font-weight:600;display:inline-flex;align-items:center;gap:2px;min-height:26px}
+.timebox{position:relative;margin:10px 0 12px}
+.track{display:grid;grid-template-columns:60px 1fr;align-items:center;font-size:11px;height:31px}
+.track .trackname{color:var(--muted);display:flex;align-items:center;white-space:nowrap;gap:5px}
+.track .trackname:before,.spot{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--c);flex:none}
+.rail{height:16px;border-radius:4px;background:#f3f6f8;position:relative}
+.mark,.gaps{position:absolute;height:12px;top:2px;background:var(--c);min-width:3px;border-radius:3px}
+.gaps,.stripe{background:repeating-linear-gradient(135deg,#c3cdd4 0 2px,#e8edef 2px 4px);border-radius:1px}
+.stripe{display:inline-block;width:14px;height:9px;margin-right:5px}
+.timegrid{position:absolute;inset:0 0 0 60px;display:flex}
+.timegrid button{flex:1;position:relative;min-width:0;border-radius:6px}
+.timegrid button:hover{background:#2d9c9011}
+.timegrid button[aria-pressed=true]{background:#147b7712;box-shadow:inset 0 0 0 1.5px #33968a}
+.timegrid span{position:absolute;left:0;right:0;bottom:1px;text-align:center;line-height:21px;font-size:11px;color:#647989}
+.timegrid button[aria-pressed=true] span{color:#006e64;font-weight:700}
+.ticks{height:24px}
+.detail{background:#f0f6f6;width:100%;text-align:left;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 12px;border-radius:13px}
+.detail b{font-size:13px;font-weight:600;color:#225a5f}
+.detail p{font-size:12px;color:#496575;line-height:1.65;margin-top:2px}
+.row{display:flex;align-items:center;gap:9px}.grow{flex:1;min-width:0}
+.faint{font-size:12px;color:var(--muted);line-height:1.7}
+.timeline .faint{margin-top:10px;font-size:11px}
+.insight{background:linear-gradient(114deg,#d9f1eb,#e4f1fa);color:#194348;text-align:left;width:100%}
+.insight h3{font-size:14px;display:flex;align-items:center;gap:7px;color:var(--sea);font-weight:600}
+.insight b{display:block;font-size:15px;padding:7px 0 3px}
+.insight p{font-size:13px;color:#426270;line-height:1.7}
+.check{padding:12px 15px;width:100%;text-align:left;min-height:51px}
+.check b{font-size:13px;font-weight:600}
+.center{text-align:center}
+.softicon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--sea);flex:none}
+.primary,.secondary{display:flex;align-items:center;justify-content:center;gap:8px;color:white;width:100%;background:#146f66;border-radius:15px;height:49px;font-size:15px;font-weight:600}
+.night .primary{background:#a4e7d4;color:#102e3c}
+.secondary{color:var(--sea);background:var(--tint)}
+.bed{height:308px;padding-top:23px}
+.bed h2{font-size:27px;margin:55px 0 4px}
+.bed p{max-width:200px;color:#d9e9fc;line-height:1.85}
+.setting{min-height:58px;display:flex;align-items:center;gap:12px}
+.setting+.setting,.event+.event{border-top:1px solid var(--line)}
+.setting .grow b{font-weight:550;display:block}
+.setting strong{color:var(--sea);font-size:18px}
+.setting .ico{color:var(--sea)}
+.switch{cursor:pointer;appearance:none;flex-shrink:0;margin:0;width:43px;height:26px;padding:3px;border-radius:16px;background:#64768b;transition:background .15s}
+.switch:checked{background:#44ad91}.switch:after{display:block;content:"";height:20px;width:20px;background:white;border-radius:20px;transition:transform .15s}.switch:checked:after{transform:translateX(17px)}
+.switch:disabled{opacity:.4;cursor:default}
+.night .box{box-shadow:none;padding-block:10px}
+.note{align-items:flex-start;margin:1px 4px}.note .ico{margin-top:2px}
+.live{display:flex;flex-direction:column;min-height:100%;gap:22px;padding:25px 20px 34px;background:radial-gradient(ellipse at 50% 30%,#163b52,transparent 56%)}
+.live .clock{font-size:54px;font-weight:300;letter-spacing:2px;line-height:1.2;margin:14px 0 9px}
+.live .tag{color:#9eedd1}
+.orb{width:205px;height:205px;position:relative;display:grid;place-items:center;margin:47px auto 52px;border:1px solid #abffe031;border-radius:50%;background:radial-gradient(ellipse at center,#5fcbce20,transparent 70%)}
+.orb:before,.orb:after{content:"";position:absolute;inset:16px;border:1px solid #98ecce47;border-radius:50%}
+.orb:after{inset:-18px;border-color:#98ecce19}
+.bars{display:flex;gap:3px;align-items:center}.bars i{width:3px;height:var(--h);background:#a6f0d9;border-radius:3px;animation:pulse 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.paused .bars i{animation:none;height:4px;opacity:.5}
+@keyframes pulse{0%,100%{transform:scaleY(.46)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.bars i{animation:none}}
+.live h2{font-size:20px;letter-spacing:1px}
+.pagehead{padding:26px 21px 17px}.pagehead h2{font-size:25px;margin:15px 0 4px}.pagehead .tag{color:var(--muted);border-color:#cbdcde;background:#e9f1f1}
+.terms{display:flex;gap:5px;padding:4px;background:#eaf1f2;border-radius:13px}
+.terms button{border-radius:10px;flex:1;font-size:13px;min-height:34px;color:var(--muted)}
+.terms button.active{color:#166b61;background:#fff;box-shadow:0 1px 4px #24444620;font-weight:600}
+.chart{display:grid;grid-template-columns:repeat(7,1fr);height:168px;margin-top:14px;gap:4px}
+.chart button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;border-radius:9px;padding:6px 0}
+.chart b{font-size:12px;font-weight:600}.chart span{color:var(--muted);font-size:12px}
+.chart i{display:block;width:16px;background:#90c9bd;border-radius:6px 6px 3px 3px}
+.chart button.active{background:var(--tint);color:var(--sea)}.chart button.active i{background:#277e76}
+.chart i.missing{height:5px;background:#a9b8c1}
+.long p,.panel p{line-height:1.82;color:var(--muted);font-size:13px;margin:7px 0}
+.long h3{margin-bottom:6px}.long h3:not(:first-child){margin-top:12px}
+.long .primary,.long .secondary{margin-top:15px;height:44px;font-size:14px}
+.guidehero{height:178px}.guidehero h2{margin:17px 0 5px;font-size:23px}.guidehero p{max-width:234px;font-size:12px}
+.guide{margin-top:-23px}
+.key{display:flex;align-items:center;gap:8px;color:var(--sea);font-size:13px;font-weight:600;letter-spacing:.3px;margin-bottom:8px}
+.steps{display:flex;gap:10px;margin-top:10px;align-items:flex-start}
+.steps i{display:grid;place-items:center;border-radius:9px;min-width:24px;height:24px;background:#e1f3ee;color:#136e63;font-size:12px;font-style:normal;font-weight:600}
+.steps p{margin:0}
+.veil{position:absolute;inset:0;background:#06102175;display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+.veil[hidden]{display:none}
+.panel{background:var(--paper);padding:19px 20px 28px;max-height:94%;overflow:auto;border-radius:25px 25px 0 0;box-shadow:0 -6px 32px #08142724}
+.panel h2{font-size:19px}
+.close{padding:6px;border-radius:50%;background:var(--wash)}
+.panel .primary{margin-top:18px}
+.panel h3{margin:18px 0 9px;font-size:14px}
+.event{padding:12px 0;display:grid;grid-template-columns:48px 12px 1fr auto;align-items:center;font-size:13px;gap:6px}.event time{font-weight:600}
+.event select,.panel select{max-width:100%;background:var(--wash);border:1px solid var(--line);padding:9px 12px;border-radius:10px;color:var(--ink);font-size:15px}
+.panel select{width:100%;min-height:46px}
+.panel .terms button{min-height:40px}
+.barfoot{margin-bottom:2px;padding:0 9px;font-size:11px;color:var(--muted);text-align:center}
+.night .terms{background:var(--wash)}
+.status{font-size:12px;color:var(--sea);line-height:1.7;padding:8px 10px;background:var(--tint);border-radius:10px}
+@media(min-width:801px) and (max-height:905px){.stage{padding:15px 26px}.phone{height:calc(100dvh - 32px);min-height:620px}.hero:not(.bed){height:177px}.hero h2{margin-top:11px}.box{padding-block:13px}.bed{height:270px}aside h1{margin-top:24px;font-size:39px}aside nav{margin-block:20px}.feed{gap:10px}}
+@media(max-width:950px) and (min-width:801px){aside{width:304px}aside h1{font-size:36px}aside button span{padding-left:9px;font-size:12px}aside button{padding-inline:9px}.stage{gap:40px}}
+@media(max-width:800px){aside,.backdrop{display:none}.stage{padding:0}.phone{border-radius:0;border:0;outline:none;height:100dvh;width:min(100%,480px)}.hero,.live,.pagehead{padding-top:max(20px,env(safe-area-inset-top))}}
+@media(max-width:359px){.feed{padding-inline:10px}.box{padding-inline:12px}.metrics{padding-inline:1px}.hero{padding-inline:16px}.hero p{font-size:12px}.box h3{font-size:15px}.metrics strong{font-size:21px}.nav button{font-size:11px}.panel{padding-inline:15px}.detail{padding-inline:9px}.detail p{font-size:11px}.event{gap:3px}.check b{font-size:12px}}
+.viewport[data-page="report"] .hero{height:184px}
+.viewport[data-page="report"] .hero h2{margin-top:12px}
+.viewport[data-page="report"] .feed{gap:10px;padding-bottom:10px}
+.timeline{padding-block:13px}.track{height:27px}.check{padding-block:10px}
+.insight{padding-block:13px}.metrics{padding-block:11px}
+.pagehead{padding-block:19px 13px}.pagehead h2{margin-top:8px}
+.viewport[data-page="trend"] .feed{gap:10px;padding-bottom:10px}
+.viewport[data-page="trend"] .box{padding-block:13px}
+.chart{height:159px}
+.phone .close{padding:10px}
+</style>
+</head>
+<body>
+<main class="stage">
+<div class="backdrop" aria-hidden="true"></div>
+<aside>
+ <div class="logotype" id="logo"></div>
+ <h1>昨晚，房间里<br>发生了什么？</h1>
+ <p>用手机听一晚，醒来后对照自己的感受。<br>从一段声音开始，找到今晚想试的小改变。</p>
+ <nav aria-label="体验流程" id="flow"></nav>
+ <div class="demo" id="demo"></div>
+</aside>
+<section class="phone" aria-label="听眠应用原型">
+ <div class="viewport" id="view"></div>
+ <nav class="nav" aria-label="主要功能" id="nav"></nav>
+ <div class="veil" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="title"></div></div>
+</section>
+</main>
+<script>
+"use strict";
+const $=q=>document.querySelector(q);
+const paths={
+ moon:'<path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"/><path d="M17 2v6M14 5h6"/>',
+ sun:'<path d="M2 18h20M5 21h14M6 15a6 6 0 0 1 12 0M12 3v3M3 7l2 2m14 0 2-2M1 14h2m18 0h2"/>',
+ trend:'<path d="M3 19V5m0 14h18M7 14l4-5 3 2 6-7"/><path d="M16 4h4v4"/>',
+ ai:'<path d="M10 3c.8 5.8 2 8.2 8 9-6 .8-7.2 3.2-8 9-.8-5.8-2-8.2-8-9 6-.8 7.2-3.2 8-9Z"/><path d="M19 2v6m-3-3h6m-3 11v4m-2-2h4"/>',
+ right:'<path d="m9 6 6 6-6 6"/>',next:'<path d="M4 12h16m-6-6 6 6-6 6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ people:'<circle cx="9" cy="8" r="3.3"/><path d="M2 20a7 7 0 0 1 14 0m0-15a3.3 3.3 0 0 1 0 6m2 3q4 1 4 6"/>',
+ mic:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/>',
+ wave:'<path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M9 10h.01m6 0h.01M8 14q4 5 8 0"/>',
+ ok:'<path d="m4 13 5 5L20 6"/>',pause:'<path d="M8 5v14m8-14v14" stroke-width="3.5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
+ shield:'<path d="M12 2 3.8 5v6Q4 18 12 22q8-4 8.2-11V5Z"/><path d="m8 12 3 3 5-6"/>',
+ pen:'<path d="m16 4 4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15Z"/>'
+};
+const icon=(n,s=20)=>'<svg class="ico" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[n]+'</svg>';
+const logo='<svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M18 3a17 17 0 1 0 18 21A16.7 16.7 0 0 1 18 3" fill="#a1e6d6"/><path d="M23 9v5m5-9v13m5-9v5" stroke="#ffe3b7" stroke-width="2.8" stroke-linecap="round"/></svg>';
+$('#logo').innerHTML=logo+'听眠<span>夜间声音日记</span>';
+$('#demo').innerHTML=icon('lock',15)+'交互演示 · 模拟数据 · 不调用麦克风';
+function range(n,fn){return Array.from({length:n},(_,i)=>fn(i)).join('')}
+function scene(night=false){
+ const sky=night?['#09192f','#1b3c60','#49778f']:['#17365c','#4b7599','#f3ba98'];
+ return `<svg class="scene" viewBox="0 0 400 225" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky[0]}"/><stop offset=".52" stop-color="${sky[1]}"/><stop offset=".92" stop-color="${sky[2]}"/></linearGradient>
+ <radialGradient id="haze"><stop stop-color="${night?'#97ccee':'#ffc495'}" stop-opacity=".7"/><stop offset="1" stop-color="${night?'#97ccee':'#ffc495'}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="left"><stop stop-color="#0a1d39" stop-opacity=".87"/><stop offset=".72" stop-color="#0a1d39" stop-opacity="0"/></linearGradient>
+ </defs>
+ <rect width="400" height="225" fill="url(#sky)"/>
+ ${range(46,i=>`<circle cx="${(i*137.16+23)%400}" cy="${4+(i*21.7+7)%125}" r="${(i%3+1)*.32}" fill="white" opacity="${.25+i%4*.13}"/>`)}
+ <g transform="translate(312 ${night?91:126}) scale(1 ${night?.75:1.06})">
+ <circle r="${night?76:114}" fill="url(#haze)"/>
+ ${night?'<path d="M9-23a25 25 0 1 0 15 33A23 23 0 0 1 9-23" fill="#f9edcc"/>':'<circle r="22" fill="#ffe6bd"/>'}
+ </g>
+ <g fill="none" stroke="#fff1dc" opacity=".32" stroke-linecap="round"><path d="M232 123h53m-26 5h28m55-22h42m-25-3h16M186 140h60m64-4h55"/></g>
+ <path d="M0 90 57 120 92 103 172 151 216 128 239 142 264 132 291 145 326 141 362 119 400 130V225H0Z" fill="#657990"/>
+ <path d="M0 116 43 94 93 126 126 112 179 140 201 136 237 148 275 158 338 164 370 137 400 125V225H0Z" fill="#3d607d"/>
+ <path d="M0 116Q52 135 86 132T186 143L227 164H400V225H0Z" fill="#294966"/>
+ <path d="M98 164H400V225H57Z" fill="${night?'#284766':'#879aa4'}"/>
+ <path d="M95 164H400" stroke="#fff1c0" stroke-opacity=".5"/>
+ ${range(19,i=>`<path d="M${292+Math.sin(i*71)*14} ${165+i*1.7}h${19+(13*i)%41}" stroke="#ffdfba" opacity="${night?.14:.42}"/>`)}
+ <path d="M0 120Q54 106 87 138T239 173L207 177H72L0 209ZM400 125Q367 127 338 155L291 166 400 172Z" fill="#183553"/>
+ <g fill="#102b46">${range(32,i=>`<path transform="translate(${330+i*2.5} ${157-i*.79}) scale(${.3+.012*(i*7%23)} ${.35+.03*(i*7%20)})" d="M0-28 5-14H3L8-5H5L10 3H-10L-5-5H-8L-3-14H-5Z"/>`)}</g>
+ <path d="M400 132Q377 144 338 151L297 167 400 178ZM0 162Q100 195 211 183L400 174V225H0Z" fill="#102b46"/>
+ <rect width="400" height="225" fill="url(#left)"/>
+ </svg>`
+}
+$('.backdrop').innerHTML='<svg viewBox="0 0 1440 960" preserveAspectRatio="xMidYMid slice">'+range(128,i=>`<circle cx="${(i*271.31+57)%1440}" cy="${(i*i*37.39+97)%840}" r="${(i%3+1)*.37}" fill="#b4d4dd" opacity="${.1+i%4*.08}"/>`)+range(27,i=>`<path d="M-100 ${630+i*10}C300 ${510+i*16} 390 ${1060-i*4} 772 ${789+i*6}S1210 ${454+i*13} 1540 ${635+i*13}" fill="none" stroke="#9cd5d7" opacity=".10" stroke-width=".8"/>`)+'</svg>';
+const menu=[['bed','moon','睡前','睡前准备','设置隐私与收音'],['report','sun','晨报','晨间报告','查看分时声音'],['trend','trend','趋势','七晚趋势','对照多晚变化'],['advice','ai','AI 建议','AI 建议','制定今晚计划']];
+const state={page:'report',hour:3,week:6,metric:0,shared:false,save:false,record:{shared:false,save:false},paused:false,awake:'02:15',feeling:1,plan:false};
+const hours=['23','00','01','02','03','04','05','06','07'];
+const events=[
+ ['23:14',1,12,'疑似关门声'],['23:28',3,8,'织物摩擦声'],
+ ['00:18',0,360],['00:45',0,180],
+ ['01:05',0,720],['01:31',0,360],['01:53',0,120],
+ ['02:07',1,17,'疑似车流声'],['02:13',1,26,'疑似车流声'],['02:18',1,14,'疑似车流声'],['02:22',1,11,'疑似车流声'],['02:44',2,4],
+ ['04:06',0,300],['04:31',0,480],['04:57',3,5,'疑似咳嗽声'],
+ ['05:12',2,3],['05:37',2,5],['06:33',1,16,'疑似车流声'],['06:48',1,8,'疑似关门声']
+];
+const type=['鼾声','环境音','疑似磨牙','其他'];
+const colors=['#8872c5','#208a81','#e39b48','#819bb2'];
+const feelings=['还困','一般','有精神'];
+const week=[[3,26,2],[6,34,1],[2,29,2],null,[8,39,0],[5,32,1],[7,42,1]];
+function minute(time){const [h,m]=time.split(':').map(Number);return ((h+1)%24)*60+m}
+const byHour=i=>events.filter(e=>Math.floor(minute(e[0])/60)===i);
+function heading(text,night=false){
+ return `<div class="top"><div class="brand">${logo.replace('width="34" height="34"','width="25" height="25"')}听眠</div><div class="row"><span class="date">${text}</span><span class="tag">模拟</span></div></div>`
+}
+function report(){
+return `<header class="hero">${scene()}${heading('5 月 18 日 · 周一')}<h2>早安，昨夜回顾</h2><p>23:00 至 07:00　·　中断 15 分钟</p></header>
+<div class="feed lift">
+<section class="metrics box"><div><strong>7<small>时</small>45<small>分</small></strong><p>有效记录</p></div><div><strong>42<small>分</small></strong><p>鼾声</p></div><div><strong>3<small>段</small></strong><p>疑似磨牙声</p></div></section>
+<section class="timeline box"><div class="top"><h3>整夜声音</h3><button class="textlink" data-act="about">如何解读 ${icon('info',14)}</button></div>
+<div id="hours"></div><div class="faint top"><span><i class="stripe"></i>未采集 03:15–03:30</span><span>点击任一小时查看</span></div>
+</section>
+<button class="box row check" data-act="feedback"><span class="softicon">${icon('smile',20)}</span><div class="grow"><b>${state.awake?'约 '+state.awake+' 醒过':state.awake===null?'夜醒时间未填':'不记得夜醒时间'}　·　${state.feeling===null?'感受未填':'晨起'+feelings[state.feeling]}</b><p class="hint">我的晨起记录</p></div>${icon('pen',16)}</button>
+<button class="box insight" data-page="advice"><h3>${icon('ai',18)}AI 睡眠建议<span class="grow"></span>${icon('next',17)}</h3><b>${match()?'夜醒前后有两次疑似车流声':state.awake==='03:15'?'你标记的夜醒时间正好遇到中断':'凌晨两点，环境音比较集中'}</b><p>${match()?'02:13 和 02:18 的声音与你记得的夜醒时间接近。今晚试试减少窗边噪声。':state.awake==='03:15'?'03:15 至 03:30 未采集，无法核对这次夜醒。其他时段仍可查看。':'02:07 至 02:22 有 4 次疑似车流声。可以先确认卧室里能否听到街道的声音。'}</p></button>
+<div class="barfoot">${state.record.shared?'同住模式 · 声音来源无法区分':'声音来源未确认'} · 有效记录时长不等于睡眠时长</div></div>`
+}
+function timeBody(){
+ const i=state.hour,desc=['1 次环境音，另有 1 段织物摩擦声','2 段鼾声，累计 9 分钟','3 段鼾声，累计 20 分钟','4 次环境音，1 段疑似磨牙声','仅记录 45 分钟，未发现明显事件','鼾声累计 13 分钟，另有疑似咳嗽声','2 段疑似磨牙声，来源待确认','2 次环境音，可能来自车流和关门'][i];
+ return `<div class="timebox">${type.map((t,j)=>`<div class="track" style="--c:${colors[j]}"><span class="trackname">${t}</span><div class="rail"><i class="gaps" style="left:53.125%;width:3.125%"></i>${events.filter(e=>e[1]===j).map(e=>`<i class="mark" style="left:${100*minute(e[0])/480}%;width:${100*e[2]/(480*60)}%"></i>`).join('')}</div></div>`).join('')}<div class="ticks"></div><div class="timegrid">${range(8,n=>`<button aria-pressed="${i===n}" data-hour="${n}" aria-label="${hours[n]} 点到 ${hours[n+1]} 点"><span>${hours[n]}</span></button>`)}</div></div>
+ <button class="detail" data-act="details"><div aria-live="polite"><b>${hours[i]}:00 – ${hours[i+1]}:00</b><p>${desc}</p></div><span class="textlink">明细${icon('right',15)}</span></button>`
+}
+function bed(){
+ return `<header class="hero bed">${scene(true)}${heading('23:00')}<h2>晚安，准备好了吗？</h2><p>把手机放在床头柜上，<br>留出麦克风的收音空间。</p></header><div class="feed lift">
+ <div class="box"><div class="setting">${icon('clock')}<div class="grow"><b>自动结束</b><p class="hint">演示时段固定为 8 小时</p></div><strong>07:00</strong></div>
+ <label class="setting">${icon('people')}<div class="grow"><b>有同住者</b><p class="hint">开启后只统计房间声音</p></div><input class="switch" type="checkbox" id="shared" ${state.shared?'checked':''}></label>
+ <label class="setting">${icon('wave')}<div class="grow"><b>保留事件短片段</b><p class="hint">${state.shared?'同住模式已禁用音频留存':'可选 · 本机加密，24 小时后删除'}</p></div><input class="switch" type="checkbox" id="save" ${state.save?'checked':''} ${state.shared?'disabled':''}></label></div>
+ <div class="box row note"><span>${icon('shield',18)}</span><div class="grow"><b>${state.shared?'请先征得同住者同意':'声音在手机上分析'}</b><p class="faint">${state.save?'仅保留不含可辨人声的候选片段，仍可能误收。':'不保存整晚录音，不转写谈话。'}${state.shared?'未获得同意时，请勿开始。':''}</p><button class="textlink" data-act="privacy">查看隐私说明 ${icon('right',14)}</button></div></div>
+ ${state.plan?'<div class="status">今晚的计划　·　检查窗缝，留意车流声</div>':''}
+ <button class="primary" data-act="start">${icon('mic')}开始模拟记录</button><p class="barfoot">此原型不申请麦克风权限，也不会录音</p></div>`;
+}
+function live(){
+ return `<div class="live ${state.paused?'paused':''}">${heading('夜间记录')}<div class="center grow"><div class="clock">02:36</div><span class="tag">${state.paused?'已暂停':'模拟收音中'}　·　07:00 结束</span><div class="orb"><div class="bars">${range(22,i=>`<i style="--h:${10+Math.sin(i+1)**2*(1-Math.abs(i-10.5)/12)*54}px;--d:-${i*.13}s"></i>`)}</div></div><h2>${state.paused?'已暂停本次模拟':'夜深了，安心休息'}</h2><p class="faint" style="margin-top:9px">${state.shared?'同住模式 · ':''}${state.save?'片段仅留在本机':'只记录事件，不保存原声'}</p></div>
+ <button class="secondary" data-act="pause">${icon(state.paused?'mic':'pause',17)}${state.paused?'继续模拟':'暂停模拟'}</button>
+ <button class="primary" data-act="finish">快进至早晨 ${icon('next',17)}</button><div class="barfoot">演示进度固定 · 晨报使用同一晚示例数据</div></div>`
+}
+function trend(){
+ const m=state.metric,k=state.week,day=week[k],v=m===0?'次':'分钟',f=k===6?state.feeling:day?.[2];
+ return `<header class="pagehead">${heading('')}<h2>近七晚趋势</h2><p class="hint">5 月 12 日 – 5 月 18 日　·　6 晚可供比较</p></header><div class="feed">
+ <section class="box"><div class="terms">${['突发环境音','鼾声时长'].map((n,i)=>`<button class="${i===m?'active':''}" aria-pressed="${i===m}" data-metric="${i}">${n}</button>`).join('')}</div>
+ <div class="chart">${week.map((d,i)=>`<button data-day="${i}" aria-pressed="${i===k}" class="${i===k?'active':''}" aria-label="5 月 ${12+i} 日，${d?d[m]+v:'记录不足'}"><b>${d?d[m]:'缺'}</b><i ${d?`style="height:${d[m]*(m?2.4:12)}px"`:'class="missing"'}></i><span>${i+12}日</span></button>`).join('')}</div>
+ <div class="faint" style="margin:11px 0">单位为${v} · 仅比较有效记录时长相近的夜晚</div>
+ <div class="detail" aria-live="polite"><div><b>5 月 ${12+k} 日　${day&&f!=null?'晨起'+feelings[f]:''}</b><p>${day?'环境音 '+day[0]+' 次　·　鼾声 '+day[1]+' 分钟':'记录时长不足，未计入趋势'}</p></div>${k===6?'<button class="textlink" data-page="report">看晨报 ›</button>':''}</div></section>
+ <section class="box long"><div class="key">${icon('trend',18)}与此前 5 个可比夜晚对照</div><h3>${m?'昨晚多了 10 分钟鼾声':'昨晚多了 2 次环境音'}</h3><p>${m?'此前的鼾声时长中位数是 32 分钟。声音可能来自同住者，单晚变化不能说明健康状况。':'此前的环境音次数中位数是 5 次。昨晚 7 次中，有 4 次集中在凌晨两点多。'}</p><button class="textlink" data-page="advice">查看今晚建议 ${icon('right',15)}</button></section>
+ <div class="box row"><span class="softicon">${icon('moon')}</span><div class="grow"><b>${state.plan?'已加入今晚计划':'还没有今晚计划'}</b><p class="hint">${state.plan?'检查窗缝，明早记录感受':'一次只改变一个因素，便于回顾'}</p></div><button class="textlink" data-page="advice">${state.plan?'管理':'选择'}${icon('right',14)}</button></div>
+ <div class="barfoot">缺失数据不按零次处理 · 示例数据</div></div>`
+}
+function match(){return state.awake==='02:15'}
+function advice(){
+ return `<header class="hero guidehero">${scene()}${heading('AI 建议')}<h2>今晚，先试一件事</h2><p>从昨夜最集中的一组环境音开始。</p></header>
+ <div class="feed guide"><section class="box long"><div class="key">${icon('wave',18)}昨晚的线索</div><h3>凌晨 2 点多，有 4 次疑似车流声</h3><p>${match()?'你记得约 02:15 醒过，前后 5 分钟内手机在 02:13、02:18 记录到疑似车流声。两件事时间接近，原因还不能确定。':state.awake==='03:15'?'你记得约 03:15 醒过。03:15 至 03:30 未采集，无法核对这次夜醒。更早出现的车流声仅供参考。':state.awake==='23:15'?'你记得约 23:15 醒过，前一分钟出现了疑似关门声，原因无法确定。凌晨的车流声与这次夜醒并不接近。':state.awake?'你标记的夜醒时间是 '+state.awake+'，与这组声音并不接近。可以先看看噪声是否经常出现。':'缺少夜醒时间，目前无法判断这些声音有没有影响你休息。'}</p>
+ <div class="top"><button class="textlink" data-act="evidence">看声音明细 ${icon('right',15)}</button><button class="textlink" data-act="feedback">修改晨起记录 ${icon('pen',14)}</button></div></section>
+ <section class="box long"><div class="key">${icon('ai',17)}今晚计划</div><h3>检查窗缝，留意车流声</h3>
+ <div class="steps"><i>1</i><p>睡前在床边听一会儿。如果能听到车流，在保证通风的前提下试着关好临街窗。</p></div>
+ <div class="steps"><i>2</i><p>连续试 3 晚，保持手机位置不变。每天早晨记下有没有醒过、起床后精神如何。</p></div>
+ <button class="${state.plan?'secondary':'primary'}" data-act="plan" aria-pressed="${state.plan}">${state.plan?icon('ok',18)+'已加入计划 · 点击取消':'加入今晚计划'}</button></section>
+ <section class="box long"><button class="top" data-act="health" style="width:100%"><b>鼾声或疑似磨牙声，何时需要关注？</b>${icon('right',16)}</button></section>
+ <p class="barfoot">示例建议根据选择变化 · 不提供医学诊断</p></div>`
+}
+const view=$('#view'),phone=$('.phone'),veil=$('.veil'),panel=$('.panel');
+let returnTo=null;
+function render(scrollTop=0){
+ const night=['live','bed'].includes(state.page),selected=state.page==='live'?'bed':state.page;
+ phone.classList.toggle('night',night);
+ $('#flow').innerHTML=menu.map(([page,ic,,name,sub])=>`<button data-page="${page}" ${page===selected?'class="now" aria-current="page"':''}>${icon(ic,21)}<div><b>${name}</b><span>${sub}</span></div>${icon('right',16)}</button>`).join('');
+ $('#nav').innerHTML=state.page==='live'?'':menu.map(([page,ic,name])=>`<button data-page="${page}" ${page===selected?'class="now" aria-current="page"':''}><i>${icon(ic,21)}</i>${name}</button>`).join('');
+ view.dataset.page=state.page;
+ view.innerHTML=({report,bed,live,trend,advice})[state.page]();
+ if(state.page==='report')$('#hours').innerHTML=timeBody();
+ view.scrollTop=scrollTop;
+}
+function show(title,content){
+ if(veil.hidden)returnTo=document.activeElement;
+ panel.innerHTML=`<div class="top" style="margin-bottom:12px"><h2 id="title">${title}</h2><button class="close" data-act="close" aria-label="关闭">${icon('close',18)}</button></div>${content}`;
+ veil.hidden=false;view.inert=true;$('#nav').inert=true;$('aside').inert=true;panel.scrollTop=0;$('.close').focus({preventScroll:true});
+}
+function closeModal(){veil.hidden=true;view.inert=false;$('#nav').inert=false;$('aside').inert=false;returnTo?.focus?.({preventScroll:true});panel.innerHTML=''}
+function to(page){if(!veil.hidden)closeModal();state.page=page;render()}
+const done='<button class="primary" data-act="close">知道了</button>';
+function details(i){
+ show(`${hours[i]}:00 – ${hours[i+1]}:00`,(i===4?'<p>03:15 至 03:30 收音中断。其余 45 分钟没有发现明显声音事件，无法据此判断是否睡着。</p>':byHour(i).map(([time,j,sec,label])=>`<div class="event"><time>${time}</time><i class="spot" style="--c:${colors[j]}"></i><span>${label||(j===2?'疑似磨牙声':'鼾声')}</span><span class="hint">${sec>=60?sec/60+' 分钟':sec+' 秒'}</span></div>`).join(''))+
+ (i===3?`<div class="status">${match()?'你记得约 02:15 醒过，前后 5 分钟内出现了两次环境音。':'环境音集中在 02:07 至 02:22，暂时无法解释夜醒原因。'}</div>`:'')+
+ `<p>声音类型为模型推测，可能来自同住者或其他物体。${state.record.save?'演示中没有真实录音。':'本次没有保存音频。'}</p><button class="secondary" data-act="feedback">修改晨起记录</button>`)}
+let draftFeeling=null, draftWake='';
+function feedback(fresh=false){
+ draftFeeling=fresh?null:state.feeling;draftWake=fresh?'':state.awake;
+ show('早上好，休息得怎么样？',`<h3>起床后的感受</h3><div class="terms" id="rating">${feelings.map((f,i)=>`<button data-rate="${i}" class="${draftFeeling===i?'active':''}" aria-pressed="${draftFeeling===i}">${f}</button>`).join('')}</div>
+ <h3><label for="awaken">记得什么时候醒过吗？</label></h3><select id="awaken"><option value="">不记得 / 没有印象</option>${range(8,i=>`<option value="${hours[i]}:15" ${draftWake===hours[i]+':15'?'selected':''}>约 ${hours[i]}:15</option>`)}</select>
+ <p>只填有印象的时间。演示可选每小时的一个时点，修改后，建议会随记录变化。</p>
+ <button class="primary" data-act="confirm">更新晨报和建议</button>`)
+}
+document.addEventListener('click',e=>{
+ if(e.target===veil){closeModal();return}
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.page){to(d.page);return}
+ if(d.hour!==undefined){state.hour=Number(d.hour);$('#hours').innerHTML=timeBody();$('[data-hour="'+state.hour+'"]').focus({preventScroll:true});return}
+ for(const key of ['day','metric'])if(d[key]!==undefined){state[key==='day'?'week':key]=Number(d[key]);render(view.scrollTop);$('[data-'+key+'="'+d[key]+'"]').focus({preventScroll:true});return}
+ if(d.rate!==undefined){draftFeeling=Number(d.rate);document.querySelectorAll('[data-rate]').forEach((el,i)=>{el.classList.toggle('active',i===draftFeeling);el.setAttribute('aria-pressed',String(i===draftFeeling))});return}
+ switch(d.act){
+ case 'about':show('整夜声音怎么看？','<h3>按小时读图</h3><p>每一列代表从标注的整点开始的一小时。色条标明声音出现的时间，短促事件会放大显示，准确时长可在明细中查看。</p><h3>有效记录 7 小时 45 分钟</h3><p>8 小时里有 15 分钟未采集，已从统计中扣除。鼾声共 42 分钟，占有效记录的 9.0%。</p><h3>安静时也可能醒着</h3><p>手机听到的是房间里的声音，无法单凭安静程度确认深睡、清醒或判断身体状况。</p>'+done);break;
+ case 'details':details(state.hour);break;
+ case 'evidence':details(3);break;
+ case 'feedback':feedback();break;
+ case 'confirm':state.awake=$('#awaken').value;state.feeling=draftFeeling;closeModal();render(view.scrollTop);break;
+ case 'privacy':show('你可以控制哪些信息留下来','<p>正式版设计为每晚由你主动开启。录音时会有系统提示，暂停或停止后即释放麦克风。</p><p>默认只保存时间、声音类别、时长与晨起记录。可选短片段仅保存在本机，可随时删除。人声过滤仍可能出错，因此有同住者时关闭片段保存。</p><p>演示不访问麦克风，不上传或保存数据，刷新页面即可重置。</p>'+done);break;
+ case 'health':show('何时值得咨询专业人士？','<h3>频繁响鼾、憋醒或白天明显困倦</h3><p>如果你有这些情况，或同住者留意到你睡觉时呼吸停顿，建议咨询医生。手机录音不能确诊或排除睡眠呼吸暂停。</p><h3>下颌酸痛或牙齿磨损</h3><p>如果经常出现这些情况，建议咨询牙医。声音相似的摩擦可能被误认，安静的咬紧动作也可能漏掉。</p>'+done);break;
+ case 'start':show('开始模拟这一晚？',`<p>产品会在你确认后检查麦克风输入。本次仅展示夜间界面和一晚模拟记录。</p><div class="status">${state.shared?'同住模式 · 不保存片段':state.save?'本机短片段 · 24 小时后删除':'默认模式 · 不保留音频'}</div><p>如有同住者，实际使用前请征得对方同意。</p><button class="primary" data-act="listen">进入模拟夜间</button>`);break;
+ case 'listen':state.paused=false;to('live');break;
+ case 'pause':state.paused=!state.paused;render(view.scrollTop);break;
+ case 'finish':state.record={shared:state.shared,save:state.save};state.save=false;state.awake=null;state.feeling=null;state.hour=3;to('report');feedback(true);break;
+ case 'plan':state.plan=!state.plan;render(view.scrollTop);$('[data-act="plan"]').focus({preventScroll:true});break;
+ case 'close':closeModal();break;
+ }
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='shared'){state.shared=e.target.checked;if(state.shared)state.save=false;render(view.scrollTop)}
+ if(e.target.id==='save'){state.save=e.target.checked;render(view.scrollTop)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!veil.hidden)closeModal()});
+render();
+</script>
+</body></html>
