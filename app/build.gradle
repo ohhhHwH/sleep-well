@@ -1,0 +1,34 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.tingmian.sleep'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.tingmian.sleep'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '1.1.0'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources { noCompress += ['tflite'] }
+    buildTypes {
+        debug { debuggable true }
+        release { minifyEnabled false }
+        // Installable private build. Keep the same local signing identity across upgrades.
+        local {
+            initWith release
+            signingConfig signingConfigs.debug
+            debuggable false
+        }
+    }
+}
+dependencies {
+    implementation fileTree(dir:'libs',include:['*.jar','*.aar'])
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation files('test-libs/json-20240303.jar')
+}
